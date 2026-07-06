@@ -29,7 +29,7 @@ class CollectionListViewModelTest {
         // NOVO:
         // Necessário por causa do debounce inicial da busca.
         advanceTimeBy(300)
-        runCurrent()
+        advanceUntilIdle()
 
         val state = viewModel.uiState.value
 
@@ -50,14 +50,14 @@ class CollectionListViewModelTest {
         )
 
         advanceTimeBy(300)
-        runCurrent()
+        advanceUntilIdle()
 
         viewModel.onSearchQueryChange("steam")
 
         // NOVO:
         // Como a busca usa debounce(300), precisamos avançar 300ms.
         advanceTimeBy(300)
-        runCurrent()
+        advanceUntilIdle()
 
         val state = viewModel.uiState.value
 
@@ -81,11 +81,11 @@ class CollectionListViewModelTest {
         )
 
         advanceTimeBy(300)
-        runCurrent()
+        advanceUntilIdle()
 
         viewModel.onCategorySelected("Funko")
 
-        runCurrent()
+        advanceUntilIdle()
 
         val state = viewModel.uiState.value
 
@@ -109,13 +109,13 @@ class CollectionListViewModelTest {
         )
 
         advanceTimeBy(300)
-        runCurrent()
+        advanceUntilIdle()
 
         viewModel.onCategorySelected("Console")
-        runCurrent()
+        advanceUntilIdle()
 
         viewModel.onCategorySelected("Console")
-        runCurrent()
+        advanceUntilIdle()
 
         val state = viewModel.uiState.value
 
@@ -174,14 +174,14 @@ class CollectionListViewModelTest {
         )
 
         advanceTimeBy(300)
-        runCurrent()
+        advanceUntilIdle()
 
         viewModel.onSearchQueryChange("console")
         advanceTimeBy(300)
-        runCurrent()
+        advanceUntilIdle()
 
         viewModel.onCategorySelected("Console")
-        runCurrent()
+        advanceUntilIdle()
 
         viewModel.onSortOptionSelected(
             CollectionSortOption.NAME_ASC
