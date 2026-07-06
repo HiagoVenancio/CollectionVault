@@ -37,3 +37,23 @@ jobs:
 
       - name: Build debug APK
         run: ./gradlew assembleDebug
+
+      # NOVO:
+      # Salva o APK debug gerado pela pipeline para download no GitHub Actions.
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: collection-vault-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      # NOVO:
+      # Salva o relatório HTML dos testes unitários.
+      # O "if: always()" faz o upload mesmo se algum teste falhar.
+      - name: Upload unit test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-report
+          path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: warn
