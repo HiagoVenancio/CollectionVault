@@ -1,6 +1,6 @@
 # CollectionVault
 
-![Android CI](https://github.com/SEU_USUARIO/CollectionVault/actions/workflows/android-ci.yml/badge.svg?branch=master)
+![Android CI](https://github.com/HiagoVenancio/CollectionVault/actions/workflows/android-ci.yml/badge.svg?branch=master)
 
 CollectionVault is an Android portfolio app built to demonstrate modern native Android development practices with Kotlin, Jetpack Compose, MVVM, Clean Architecture principles, local persistence, automated tests and CI with GitHub Actions.
 
