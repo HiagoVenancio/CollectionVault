@@ -40,7 +40,7 @@ The project is being developed as a portfolio app with a focus on clean architec
 - Navigation Compose
 - JUnit 4
 - kotlinx-coroutines-test
-- GitHub Actions
+- GitHub Actions(branch ruleset)
 
 ## Architecture overview
 
