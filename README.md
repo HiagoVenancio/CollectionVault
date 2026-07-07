@@ -58,3 +58,25 @@ Repository interface
 Repository implementation
 ↓
 Room DAO / Database
+```
+
+## Testing Strategy
+
+CollectionVault uses different types of tests depending on the layer being validated.
+
+### Local unit tests
+
+Local unit tests run on the JVM and do not require an emulator or physical device.
+
+They are used to validate:
+
+- domain validation rules
+- use cases
+- list filtering and sorting logic
+- ViewModel state handling
+- Flow, StateFlow and debounce behavior
+
+Run local unit tests with:
+
+```bash
+./gradlew testDebugUnitTest
