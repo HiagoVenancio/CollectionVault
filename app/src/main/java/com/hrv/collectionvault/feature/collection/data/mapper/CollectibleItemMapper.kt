@@ -10,7 +10,8 @@ fun CollectibleItemEntity.toDomain(): CollectibleItem {
         id = id,
         name = name,
         category = category,
-        description = description
+        description = description,
+        imageUri = imageUri
     )
 }
 
@@ -21,7 +22,8 @@ fun CollectibleItem.toEntity(): CollectibleItemEntity {
         id = id,
         name = name,
         category = category,
-        description = description
+        description = description,
+        imageUri = imageUri
     )
 }
 
@@ -31,12 +33,14 @@ fun CollectibleItem.toEntity(): CollectibleItemEntity {
 fun createCollectibleItemEntity(
     name: String,
     category: String,
-    description: String
+    description: String,
+    imageUri: String? = null
 ): CollectibleItemEntity {
     return CollectibleItemEntity(
         id = 0L,
         name = name,
         category = category,
-        description = description
+        description = description,
+        imageUri = imageUri
     )
 }

@@ -8,6 +8,7 @@ data class EditCollectionItemUiState(
     val name: String = "",
     val category: String = "",
     val description: String = "",
+    val imageUri: String? = null,
 
     val nameError: String? = null,
     val categoryError: String? = null,

@@ -12,7 +12,8 @@ class AddCollectionItemUseCase @Inject constructor(
     suspend operator fun invoke(
         name: String,
         category: String,
-        description: String
+        description: String,
+        imageUri: String? = null
     ): AddCollectionItemResult {
 
         val trimmedName = name.trim()
@@ -36,7 +37,8 @@ class AddCollectionItemUseCase @Inject constructor(
         val item = collectionRepository.addItem(
             name = trimmedName,
             category = trimmedCategory,
-            description = trimmedDescription
+            description = trimmedDescription,
+            imageUri = imageUri
         )
 
         return AddCollectionItemResult.Success(

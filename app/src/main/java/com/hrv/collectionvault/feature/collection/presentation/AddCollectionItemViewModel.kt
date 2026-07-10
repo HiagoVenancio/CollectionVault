@@ -35,6 +35,14 @@ class AddCollectionItemViewModel @Inject constructor(
     val events: SharedFlow<AddCollectionItemUiEvent> =
         _events.asSharedFlow()
 
+    fun onImageUriChange(imageUri: String?) {
+        _uiState.update { currentState ->
+            currentState.copy(
+                imageUri = imageUri
+            )
+        }
+    }
+
     fun onNameChange(value: String) {
         _uiState.update { currentState ->
             currentState.copy(
@@ -83,7 +91,8 @@ class AddCollectionItemViewModel @Inject constructor(
                 val result = addCollectionItemUseCase(
                     name = currentState.name.trim(),
                     category = currentState.category.trim(),
-                    description = currentState.description.trim()
+                    description = currentState.description.trim(),
+                    imageUri = currentState.imageUri
                 )
 
                 when (result) {

@@ -14,7 +14,8 @@ class UpdateCollectionItemUseCase @Inject constructor(
         id: Long,
         name: String,
         category: String,
-        description: String
+        description: String,
+        imageUri: String?
     ): UpdateCollectionItemResult {
         val trimmedName = name.trim()
         val trimmedCategory = category.trim()
@@ -39,7 +40,8 @@ class UpdateCollectionItemUseCase @Inject constructor(
                 id = id,
                 name = trimmedName,
                 category = trimmedCategory,
-                description = trimmedDescription
+                description = trimmedDescription,
+                imageUri = imageUri
             )
         )
 

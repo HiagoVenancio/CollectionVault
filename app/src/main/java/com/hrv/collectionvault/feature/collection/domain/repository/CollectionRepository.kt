@@ -12,7 +12,8 @@ interface CollectionRepository {
     suspend fun addItem(
         name: String,
         category: String,
-        description: String
+        description: String,
+        imageUri: String? = null
     ): CollectibleItem
 
     suspend fun deleteItemById(id: Long)

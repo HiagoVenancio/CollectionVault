@@ -93,6 +93,7 @@ fun AddCollectionItemScreen(
             name = state.name,
             category = state.category,
             description = state.description,
+            imageUri = state.imageUri,
 
             nameError = state.nameError,
             categoryError = state.categoryError,
@@ -107,6 +108,7 @@ fun AddCollectionItemScreen(
             onNameChange = viewModel::onNameChange,
             onCategoryChange = viewModel::onCategoryChange,
             onDescriptionChange = viewModel::onDescriptionChange,
+            onImageUriChange = viewModel::onImageUriChange,
             onSaveClick = viewModel::onSaveClick,
 
             modifier = Modifier.padding(paddingValues)

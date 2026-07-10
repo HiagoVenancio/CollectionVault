@@ -92,7 +92,8 @@ class EditCollectionItemViewModel @Inject constructor(
                     id = itemId,
                     name = currentState.name,
                     category = currentState.category,
-                    description = currentState.description
+                    description = currentState.description,
+                    imageUri = currentState.imageUri
                 )
 
                 when (result) {
@@ -146,6 +147,14 @@ class EditCollectionItemViewModel @Inject constructor(
         }
     }
 
+    fun onImageUriChange(imageUri: String?) {
+        _uiState.update { currentState ->
+            currentState.copy(
+                imageUri = imageUri
+            )
+        }
+    }
+
     private fun loadItem() {
         viewModelScope.launch {
             try {
@@ -175,6 +184,7 @@ class EditCollectionItemViewModel @Inject constructor(
                         name = item.name,
                         category = item.category,
                         description = item.description,
+                        imageUri = item.imageUri,
                         errorMessage = null
                     )
                 }

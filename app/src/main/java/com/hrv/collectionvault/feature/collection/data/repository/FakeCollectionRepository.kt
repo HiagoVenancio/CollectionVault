@@ -55,7 +55,8 @@ class FakeCollectionRepository @Inject constructor() : CollectionRepository {
     override suspend fun addItem(
         name: String,
         category: String,
-        description: String
+        description: String,
+        imageUri: String?
     ): CollectibleItem {
         delay(400)
 

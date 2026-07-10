@@ -220,4 +220,53 @@ class RoomCollectionRepositoryTest {
 
         assertNull(deletedItem)
     }
+
+    @Test
+    fun addItem_shouldPersistImageUriWhenProvided() = runBlocking {
+        val item = repository.addItem(
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+            imageUri = "content://image/ps5"
+        )
+
+        val savedItem = repository.getItemById(
+            id = item.id
+        )
+
+        assertEquals(
+            "content://image/ps5",
+            savedItem?.imageUri
+        )
+    }
+
+    @Test
+    fun updateItem_shouldUpdateImageUri() = runBlocking {
+        val item = repository.addItem(
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+            imageUri = null
+        )
+
+        val updatedItem = repository.updateItem(
+            item = item.copy(
+                imageUri = "content://image/ps5"
+            )
+        )
+
+        assertEquals(
+            "content://image/ps5",
+            updatedItem?.imageUri
+        )
+
+        val savedItem = repository.getItemById(
+            id = item.id
+        )
+
+        assertEquals(
+            "content://image/ps5",
+            savedItem?.imageUri
+        )
+    }
 }

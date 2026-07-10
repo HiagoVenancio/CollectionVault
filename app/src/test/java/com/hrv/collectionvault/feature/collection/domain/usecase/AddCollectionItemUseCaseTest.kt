@@ -124,4 +124,34 @@ class AddCollectionItemUseCaseTest {
             repository.currentItems().size
         )
     }
+
+    @Test
+    fun `invoke should return Success with imageUri when data is valid`() = runBlocking {
+        val repository = TestCollectionRepository()
+
+        val useCase = AddCollectionItemUseCase(
+            collectionRepository = repository,
+            collectionItemValidator = CollectionItemValidator()
+        )
+
+        val result = useCase(
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+
+            // NOVO:
+            imageUri = "content://image/ps5"
+        )
+
+        assertTrue(
+            result is AddCollectionItemResult.Success
+        )
+
+        val successResult = result as AddCollectionItemResult.Success
+
+        assertEquals(
+            "content://image/ps5",
+            successResult.item.imageUri
+        )
+    }
 }

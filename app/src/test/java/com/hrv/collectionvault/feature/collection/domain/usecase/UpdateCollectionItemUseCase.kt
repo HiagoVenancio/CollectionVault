@@ -36,7 +36,8 @@ class UpdateCollectionItemUseCaseTest {
             id = 1L,
             name = "PlayStation 5",
             category = "Console",
-            description = "Console atualizado"
+            description = "Console atualizado",
+            imageUri = null
         )
 
         assertTrue(result is UpdateCollectionItemResult.Success)
@@ -76,7 +77,8 @@ class UpdateCollectionItemUseCaseTest {
             id = 1L,
             name = "  Steam Deck OLED  ",
             category = "  Console  ",
-            description = "  Nova descrição  "
+            description = "  Nova descrição  ",
+            imageUri = null
         )
 
         assertTrue(result is UpdateCollectionItemResult.Success)
@@ -109,7 +111,8 @@ class UpdateCollectionItemUseCaseTest {
             id = 999L,
             name = "Nintendo Switch",
             category = "Console",
-            description = "Console da Nintendo"
+            description = "Console da Nintendo",
+            imageUri = null
         )
 
         assertTrue(result is UpdateCollectionItemResult.NotFound)
@@ -123,7 +126,8 @@ class UpdateCollectionItemUseCaseTest {
                     id = 1L,
                     name = "Nintendo Switch",
                     category = "Console",
-                    description = "Console portátil"
+                    description = "Console portátil",
+                    imageUri = "content://image/ps5"
                 )
             )
         )
@@ -132,7 +136,8 @@ class UpdateCollectionItemUseCaseTest {
             id = 1L,
             name = "",
             category = "Console",
-            description = "Descrição atualizada"
+            description = "Descrição atualizada",
+            imageUri = "content://image/ps5"
         )
 
         assertTrue(result is UpdateCollectionItemResult.ValidationError)
@@ -152,6 +157,100 @@ class UpdateCollectionItemUseCaseTest {
         assertEquals(
             "Console portátil",
             repository.currentItems().first().description
+        )
+    }
+
+    @Test
+    fun `invoke should update item imageUri when data is valid`() = runBlocking {
+        val repository = TestCollectionRepository()
+
+        val existingItem = repository.addItem(
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+            imageUri = "content://image/ps5"
+        )
+
+        val useCase = UpdateCollectionItemUseCase(
+            collectionRepository = repository,
+            collectionItemValidator = CollectionItemValidator()
+        )
+
+        val result = useCase(
+            id = existingItem.id,
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+
+            // NOVO:
+            imageUri = "content://image/ps5"
+        )
+
+        assertTrue(
+            result is UpdateCollectionItemResult.Success
+        )
+
+        val successResult = result as UpdateCollectionItemResult.Success
+
+        assertEquals(
+            "content://image/ps5",
+            successResult.item.imageUri
+        )
+
+        val savedItem = repository.getItemById(
+            id = existingItem.id
+        )
+
+        assertEquals(
+            "content://image/ps5",
+            savedItem?.imageUri
+        )
+    }
+
+    @Test
+    fun `invoke should remove item imageUri when imageUri is null`() = runBlocking {
+        val repository = TestCollectionRepository()
+
+        val existingItem = repository.addItem(
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+            imageUri = "content://image/ps5"
+        )
+
+        val useCase = UpdateCollectionItemUseCase(
+            collectionRepository = repository,
+            collectionItemValidator = CollectionItemValidator()
+        )
+
+        val result = useCase(
+            id = existingItem.id,
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+
+            // NOVO:
+            imageUri = null
+        )
+
+        assertTrue(
+            result is UpdateCollectionItemResult.Success
+        )
+
+        val successResult = result as UpdateCollectionItemResult.Success
+
+        assertEquals(
+            null,
+            successResult.item.imageUri
+        )
+
+        val savedItem = repository.getItemById(
+            id = existingItem.id
+        )
+
+        assertEquals(
+            null,
+            savedItem?.imageUri
         )
     }
 }
