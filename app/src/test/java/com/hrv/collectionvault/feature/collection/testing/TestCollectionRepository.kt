@@ -41,7 +41,8 @@ class TestCollectionRepository : CollectionRepository {
     override suspend fun addItem(
         name: String,
         category: String,
-        description: String
+        description: String,
+        imageUri: String?
     ): CollectibleItem {
         val nextId = items.value.maxOfOrNull { item ->
             item.id
@@ -51,7 +52,8 @@ class TestCollectionRepository : CollectionRepository {
             id = nextId,
             name = name,
             category = category,
-            description = description
+            description = description,
+            imageUri = imageUri
         )
 
         items.value = items.value + newItem

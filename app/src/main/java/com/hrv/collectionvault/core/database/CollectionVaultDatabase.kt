@@ -11,7 +11,7 @@ import com.hrv.collectionvault.feature.collection.data.local.entity.CollectibleI
     entities = [
         CollectibleItemEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class CollectionVaultDatabase : RoomDatabase() {

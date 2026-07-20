@@ -11,5 +11,6 @@ data class CollectibleItemEntity(
     val id: Long = 0L,
     val name: String,
     val category: String,
-    val description: String
+    val description: String,
+    val imageUri: String? = null
 )

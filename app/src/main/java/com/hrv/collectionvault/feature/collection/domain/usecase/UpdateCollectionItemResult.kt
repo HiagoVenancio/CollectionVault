@@ -10,6 +10,8 @@ sealed interface UpdateCollectionItemResult {
 
     data object NotFound : UpdateCollectionItemResult
 
+    data object ImageSaveError : UpdateCollectionItemResult
+
     data class ValidationError(
         val nameError: String? = null,
         val categoryError: String? = null,

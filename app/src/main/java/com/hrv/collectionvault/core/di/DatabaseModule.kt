@@ -3,6 +3,7 @@ package com.hrv.collectionvault.core.di
 import android.content.Context
 import androidx.room.Room
 import com.hrv.collectionvault.core.database.CollectionVaultDatabase
+import com.hrv.collectionvault.core.database.MIGRATION_1_2
 import com.hrv.collectionvault.feature.collection.data.local.dao.CollectibleItemDao
 import dagger.Module
 import dagger.Provides
@@ -26,7 +27,9 @@ object DatabaseModule {
             context,
             CollectionVaultDatabase::class.java,
             "collection_vault.db"
-        ).build()
+        )
+            .addMigrations(MIGRATION_1_2)
+            .build()
     }
 
     // NOVO:

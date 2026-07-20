@@ -40,12 +40,14 @@ class RoomCollectionRepository @Inject constructor(
     override suspend fun addItem(
         name: String,
         category: String,
-        description: String
+        description: String,
+        imageUri: String?
     ): CollectibleItem {
         val entity = createCollectibleItemEntity(
             name = name,
             category = category,
-            description = description
+            description = description,
+            imageUri = imageUri
         )
 
         val generatedId = collectibleItemDao.insertItem(
