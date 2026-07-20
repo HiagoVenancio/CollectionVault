@@ -45,7 +45,8 @@ fun CollectionItemFormContent(
     onNameChange: (String) -> Unit,
     onCategoryChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
-    onImageUriChange: (String?) -> Unit,
+    onImageSelected: (String) -> Unit,
+    onRemoveImageClick: () -> Unit,
     onSaveClick: () -> Unit,
 
     modifier: Modifier = Modifier
@@ -54,9 +55,9 @@ fun CollectionItemFormContent(
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
-        onImageUriChange(
-            uri?.toString()
-        )
+        if (uri != null){
+            onImageSelected(uri.toString())
+        }
     }
 
     Column(
@@ -110,9 +111,7 @@ fun CollectionItemFormContent(
 
         if (imageUri != null) {
             OutlinedButton(
-                onClick = {
-                    onImageUriChange(null)
-                },
+                onClick = onRemoveImageClick,
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !isSaving
             ) {

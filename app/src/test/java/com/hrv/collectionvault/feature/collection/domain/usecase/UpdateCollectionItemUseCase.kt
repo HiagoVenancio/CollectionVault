@@ -1,256 +1,440 @@
 package com.hrv.collectionvault.feature.collection.domain.usecase
 
 import com.hrv.collectionvault.feature.collection.domain.model.CollectibleItem
+import com.hrv.collectionvault.feature.collection.domain.repository.CollectionRepository
 import com.hrv.collectionvault.feature.collection.domain.validation.CollectionItemValidator
+import com.hrv.collectionvault.feature.collection.testing.TestCollectionImageStorage
 import com.hrv.collectionvault.feature.collection.testing.TestCollectionRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 class UpdateCollectionItemUseCaseTest {
 
-    private val repository = TestCollectionRepository()
-
-    private val validator = CollectionItemValidator()
-
-    private val useCase = UpdateCollectionItemUseCase(
-        collectionRepository = repository,
-        collectionItemValidator = validator
-    )
-
     @Test
-    fun `invoke should update item when data is valid`() = runBlocking {
-        repository.setItems(
-            listOf(
-                CollectibleItem(
-                    id = 1L,
-                    name = "PlayStation 4",
-                    category = "Console",
-                    description = "Console antigo"
-                )
-            )
-        )
+    fun `invoke should keep original image when no new image is selected and image is not removed`() = runBlocking {
+        val repository = TestCollectionRepository()
 
-        val result = useCase(
-            id = 1L,
+        val imageStorage = TestCollectionImageStorage()
+
+        val existingItem = repository.addItem(
             name = "PlayStation 5",
             category = "Console",
-            description = "Console atualizado",
-            imageUri = null
+            description = "Console da Sony",
+            imageUri = "file://old-image.jpg"
         )
 
-        assertTrue(result is UpdateCollectionItemResult.Success)
-
-        val successResult = result as UpdateCollectionItemResult.Success
-
-        assertEquals(
-            "PlayStation 5",
-            successResult.item.name
-        )
-
-        assertEquals(
-            "Console atualizado",
-            successResult.item.description
-        )
-
-        assertEquals(
-            "PlayStation 5",
-            repository.currentItems().first().name
-        )
-    }
-
-    @Test
-    fun `invoke should trim values before updating item`() = runBlocking {
-        repository.setItems(
-            listOf(
-                CollectibleItem(
-                    id = 1L,
-                    name = "Steam Deck",
-                    category = "Console",
-                    description = "Descrição antiga"
-                )
-            )
+        val useCase = createUseCase(
+            repository = repository,
+            imageStorage = imageStorage
         )
 
         val result = useCase(
-            id = 1L,
-            name = "  Steam Deck OLED  ",
-            category = "  Console  ",
-            description = "  Nova descrição  ",
-            imageUri = null
+            id = existingItem.id,
+            name = "PlayStation 5 Updated",
+            category = "Console",
+            description = "Console atualizado",
+            originalImageUri = existingItem.imageUri,
+            selectedImageUri = null,
+            isImageRemoved = false
         )
 
-        assertTrue(result is UpdateCollectionItemResult.Success)
+        assertTrue(
+            result is UpdateCollectionItemResult.Success
+        )
 
         val successResult = result as UpdateCollectionItemResult.Success
 
         assertEquals(
-            "Steam Deck OLED",
-            successResult.item.name
+            "file://old-image.jpg",
+            successResult.item.imageUri
+        )
+
+        val savedItem = repository.getItemById(
+            id = existingItem.id
         )
 
         assertEquals(
-            "Console",
-            successResult.item.category
+            "PlayStation 5 Updated",
+            savedItem?.name
         )
 
         assertEquals(
-            "Nova descrição",
-            successResult.item.description
+            "file://old-image.jpg",
+            savedItem?.imageUri
+        )
+
+        assertEquals(
+            emptyList<String>(),
+            imageStorage.savedImages
+        )
+
+        assertEquals(
+            emptyList<String>(),
+            imageStorage.deletedImages
         )
     }
 
     @Test
-    fun `invoke should return not found when item does not exist`() = runBlocking {
-        repository.setItems(
-            emptyList()
+    fun `invoke should save selected image and delete original image after successful update`() = runBlocking {
+        val repository = TestCollectionRepository()
+
+        val imageStorage = TestCollectionImageStorage()
+
+        val existingItem = repository.addItem(
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+            imageUri = "file://old-image.jpg"
+        )
+
+        val useCase = createUseCase(
+            repository = repository,
+            imageStorage = imageStorage
+        )
+
+        val result = useCase(
+            id = existingItem.id,
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+            originalImageUri = existingItem.imageUri,
+            selectedImageUri = "content://new-image",
+            isImageRemoved = false
+        )
+
+        assertTrue(
+            result is UpdateCollectionItemResult.Success
+        )
+
+        val successResult = result as UpdateCollectionItemResult.Success
+
+        assertEquals(
+            "file://internal/image-1.jpg",
+            successResult.item.imageUri
+        )
+
+        val savedItem = repository.getItemById(
+            id = existingItem.id
+        )
+
+        assertEquals(
+            "file://internal/image-1.jpg",
+            savedItem?.imageUri
+        )
+
+        assertEquals(
+            listOf("content://new-image"),
+            imageStorage.savedImages
+        )
+
+        assertEquals(
+            listOf("file://old-image.jpg"),
+            imageStorage.deletedImages
+        )
+    }
+
+    @Test
+    fun `invoke should remove image and delete original image after successful update`() = runBlocking {
+        val repository = TestCollectionRepository()
+
+        val imageStorage = TestCollectionImageStorage()
+
+        val existingItem = repository.addItem(
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+            imageUri = "file://old-image.jpg"
+        )
+
+        val useCase = createUseCase(
+            repository = repository,
+            imageStorage = imageStorage
+        )
+
+        val result = useCase(
+            id = existingItem.id,
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+            originalImageUri = existingItem.imageUri,
+            selectedImageUri = null,
+            isImageRemoved = true
+        )
+
+        assertTrue(
+            result is UpdateCollectionItemResult.Success
+        )
+
+        val successResult = result as UpdateCollectionItemResult.Success
+
+        assertEquals(
+            null,
+            successResult.item.imageUri
+        )
+
+        val savedItem = repository.getItemById(
+            id = existingItem.id
+        )
+
+        assertEquals(
+            null,
+            savedItem?.imageUri
+        )
+
+        assertEquals(
+            emptyList<String>(),
+            imageStorage.savedImages
+        )
+
+        assertEquals(
+            listOf("file://old-image.jpg"),
+            imageStorage.deletedImages
+        )
+    }
+
+    @Test
+    fun `invoke should return ValidationError and not save image or update repository when name is blank`() = runBlocking {
+        val repository = TestCollectionRepository()
+
+        val imageStorage = TestCollectionImageStorage()
+
+        val existingItem = repository.addItem(
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+            imageUri = "file://old-image.jpg"
+        )
+
+        val useCase = createUseCase(
+            repository = repository,
+            imageStorage = imageStorage
+        )
+
+        val result = useCase(
+            id = existingItem.id,
+            name = "",
+            category = "Console",
+            description = "Console da Sony",
+            originalImageUri = existingItem.imageUri,
+            selectedImageUri = "content://new-image",
+            isImageRemoved = false
+        )
+
+        assertTrue(
+            result is UpdateCollectionItemResult.ValidationError
+        )
+
+        val savedItem = repository.getItemById(
+            id = existingItem.id
+        )
+
+        assertEquals(
+            "PlayStation 5",
+            savedItem?.name
+        )
+
+        assertEquals(
+            "file://old-image.jpg",
+            savedItem?.imageUri
+        )
+
+        assertEquals(
+            emptyList<String>(),
+            imageStorage.savedImages
+        )
+
+        assertEquals(
+            emptyList<String>(),
+            imageStorage.deletedImages
+        )
+    }
+
+    @Test
+    fun `invoke should return ImageSaveError when selected image cannot be saved`() = runBlocking {
+        val repository = TestCollectionRepository()
+
+        val imageStorage = TestCollectionImageStorage().apply {
+            shouldFailOnSave = true
+        }
+
+        val existingItem = repository.addItem(
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+            imageUri = "file://old-image.jpg"
+        )
+
+        val useCase = createUseCase(
+            repository = repository,
+            imageStorage = imageStorage
+        )
+
+        val result = useCase(
+            id = existingItem.id,
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+            originalImageUri = existingItem.imageUri,
+            selectedImageUri = "content://new-image",
+            isImageRemoved = false
+        )
+
+        assertEquals(
+            UpdateCollectionItemResult.ImageSaveError,
+            result
+        )
+
+        val savedItem = repository.getItemById(
+            id = existingItem.id
+        )
+
+        assertEquals(
+            "file://old-image.jpg",
+            savedItem?.imageUri
+        )
+
+        assertEquals(
+            listOf("content://new-image"),
+            imageStorage.savedImages
+        )
+
+        assertEquals(
+            emptyList<String>(),
+            imageStorage.deletedImages
+        )
+    }
+
+    @Test
+    fun `invoke should delete copied image and return NotFound when item does not exist`() = runBlocking {
+        val repository = TestCollectionRepository()
+
+        val imageStorage = TestCollectionImageStorage()
+
+        val useCase = createUseCase(
+            repository = repository,
+            imageStorage = imageStorage
         )
 
         val result = useCase(
             id = 999L,
-            name = "Nintendo Switch",
+            name = "PlayStation 5",
             category = "Console",
-            description = "Console da Nintendo",
-            imageUri = null
+            description = "Console da Sony",
+            originalImageUri = "file://old-image.jpg",
+            selectedImageUri = "content://new-image",
+            isImageRemoved = false
         )
 
-        assertTrue(result is UpdateCollectionItemResult.NotFound)
+        assertEquals(
+            UpdateCollectionItemResult.NotFound,
+            result
+        )
+
+        assertEquals(
+            listOf("content://new-image"),
+            imageStorage.savedImages
+        )
+
+        assertEquals(
+            listOf("file://internal/image-1.jpg"),
+            imageStorage.deletedImages
+        )
     }
 
     @Test
-    fun `invoke should return validation error and keep original item when data is invalid`() = runBlocking {
-        repository.setItems(
-            listOf(
-                CollectibleItem(
-                    id = 1L,
-                    name = "Nintendo Switch",
-                    category = "Console",
-                    description = "Console portátil",
-                    imageUri = "content://image/ps5"
-                )
+    fun `invoke should delete copied image when repository throws after image was saved`() = runBlocking {
+        val repository = FailingUpdateCollectionRepository()
+
+        val imageStorage = TestCollectionImageStorage()
+
+        val useCase = createUseCase(
+            repository = repository,
+            imageStorage = imageStorage
+        )
+
+        try {
+            useCase(
+                id = 1L,
+                name = "PlayStation 5",
+                category = "Console",
+                description = "Console da Sony",
+                originalImageUri = "file://old-image.jpg",
+                selectedImageUri = "content://new-image",
+                isImageRemoved = false
             )
-        )
 
-        val result = useCase(
-            id = 1L,
-            name = "",
-            category = "Console",
-            description = "Descrição atualizada",
-            imageUri = "content://image/ps5"
-        )
-
-        assertTrue(result is UpdateCollectionItemResult.ValidationError)
-
-        val validationError = result as UpdateCollectionItemResult.ValidationError
+            fail("Expected RuntimeException")
+        } catch (exception: RuntimeException) {
+            assertEquals(
+                "Database error",
+                exception.message
+            )
+        }
 
         assertEquals(
-            "Informe o nome do item.",
-            validationError.nameError
+            listOf("content://new-image"),
+            imageStorage.savedImages
         )
 
         assertEquals(
-            "Nintendo Switch",
-            repository.currentItems().first().name
-        )
-
-        assertEquals(
-            "Console portátil",
-            repository.currentItems().first().description
+            listOf("file://internal/image-1.jpg"),
+            imageStorage.deletedImages
         )
     }
 
-    @Test
-    fun `invoke should update item imageUri when data is valid`() = runBlocking {
-        val repository = TestCollectionRepository()
-
-        val existingItem = repository.addItem(
-            name = "PlayStation 5",
-            category = "Console",
-            description = "Console da Sony",
-            imageUri = "content://image/ps5"
-        )
-
-        val useCase = UpdateCollectionItemUseCase(
+    private fun createUseCase(
+        repository: CollectionRepository,
+        imageStorage: TestCollectionImageStorage
+    ): UpdateCollectionItemUseCase {
+        return UpdateCollectionItemUseCase(
             collectionRepository = repository,
+            collectionImageStorage = imageStorage,
             collectionItemValidator = CollectionItemValidator()
-        )
-
-        val result = useCase(
-            id = existingItem.id,
-            name = "PlayStation 5",
-            category = "Console",
-            description = "Console da Sony",
-
-            // NOVO:
-            imageUri = "content://image/ps5"
-        )
-
-        assertTrue(
-            result is UpdateCollectionItemResult.Success
-        )
-
-        val successResult = result as UpdateCollectionItemResult.Success
-
-        assertEquals(
-            "content://image/ps5",
-            successResult.item.imageUri
-        )
-
-        val savedItem = repository.getItemById(
-            id = existingItem.id
-        )
-
-        assertEquals(
-            "content://image/ps5",
-            savedItem?.imageUri
         )
     }
 
-    @Test
-    fun `invoke should remove item imageUri when imageUri is null`() = runBlocking {
-        val repository = TestCollectionRepository()
+    private class FailingUpdateCollectionRepository : CollectionRepository {
 
-        val existingItem = repository.addItem(
-            name = "PlayStation 5",
-            category = "Console",
-            description = "Console da Sony",
-            imageUri = "content://image/ps5"
-        )
+        override fun getItems(): Flow<List<CollectibleItem>> {
+            return flowOf(emptyList())
+        }
 
-        val useCase = UpdateCollectionItemUseCase(
-            collectionRepository = repository,
-            collectionItemValidator = CollectionItemValidator()
-        )
+        override fun observeItemById(
+            id: Long
+        ): Flow<CollectibleItem?> {
+            return flowOf(null)
+        }
 
-        val result = useCase(
-            id = existingItem.id,
-            name = "PlayStation 5",
-            category = "Console",
-            description = "Console da Sony",
+        override suspend fun getItemById(
+            id: Long
+        ): CollectibleItem? {
+            return null
+        }
 
-            // NOVO:
-            imageUri = null
-        )
+        override suspend fun addItem(
+            name: String,
+            category: String,
+            description: String,
+            imageUri: String?
+        ): CollectibleItem {
+            throw UnsupportedOperationException()
+        }
 
-        assertTrue(
-            result is UpdateCollectionItemResult.Success
-        )
+        override suspend fun deleteItemById(
+            id: Long
+        ) {
+            // No-op
+        }
 
-        val successResult = result as UpdateCollectionItemResult.Success
-
-        assertEquals(
-            null,
-            successResult.item.imageUri
-        )
-
-        val savedItem = repository.getItemById(
-            id = existingItem.id
-        )
-
-        assertEquals(
-            null,
-            savedItem?.imageUri
-        )
+        override suspend fun updateItem(
+            item: CollectibleItem
+        ): CollectibleItem? {
+            throw RuntimeException("Database error")
+        }
     }
 }

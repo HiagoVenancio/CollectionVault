@@ -22,7 +22,7 @@ import javax.inject.Inject
 class EditCollectionItemViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getCollectionItemByIdUseCase: GetCollectionItemByIdUseCase,
-    private val updateCollectionItemUseCase: UpdateCollectionItemUseCase
+    private val updateCollectionItemUseCase: UpdateCollectionItemUseCase,
 ) : ViewModel() {
 
     private val itemId: Long = checkNotNull(savedStateHandle["itemId"])
@@ -93,18 +93,37 @@ class EditCollectionItemViewModel @Inject constructor(
                     name = currentState.name,
                     category = currentState.category,
                     description = currentState.description,
-                    imageUri = currentState.imageUri
+                    originalImageUri = currentState.originalImageUri,
+                    selectedImageUri = currentState.selectedImageUri,
+                    isImageRemoved = currentState.isImageRemoved
                 )
 
                 when (result) {
                     is UpdateCollectionItemResult.Success -> {
                         _uiState.update { state ->
                             state.copy(
-                                isSaving = false
+                                isSaving = false,
+                                originalImageUri = result.item.imageUri,
+                                selectedImageUri = null,
+                                isImageRemoved = false
                             )
                         }
 
                         _events.emit(EditCollectionItemUiEvent.NavigateBack)
+                    }
+
+                    UpdateCollectionItemResult.ImageSaveError -> {
+                        _uiState.update { state ->
+                            state.copy(
+                                isSaving = false
+                            )
+                        }
+
+                        _events.emit(
+                            EditCollectionItemUiEvent.ShowMessage(
+                                message = "Não foi possível salvar a imagem."
+                            )
+                        )
                     }
 
                     UpdateCollectionItemResult.NotFound -> {
@@ -147,10 +166,21 @@ class EditCollectionItemViewModel @Inject constructor(
         }
     }
 
-    fun onImageUriChange(imageUri: String?) {
+
+    fun onImageSelected(imageUri: String) {
         _uiState.update { currentState ->
             currentState.copy(
-                imageUri = imageUri
+                selectedImageUri = imageUri,
+                isImageRemoved = false
+            )
+        }
+    }
+
+    fun onRemoveImageClick() {
+        _uiState.update { currentState ->
+            currentState.copy(
+                selectedImageUri = null,
+                isImageRemoved = true
             )
         }
     }
@@ -185,7 +215,10 @@ class EditCollectionItemViewModel @Inject constructor(
                         category = item.category,
                         description = item.description,
                         imageUri = item.imageUri,
-                        errorMessage = null
+                        errorMessage = null,
+                        originalImageUri = item.imageUri,
+                        selectedImageUri = null,
+                        isImageRemoved = false
                     )
                 }
             } catch (exception: Exception) {

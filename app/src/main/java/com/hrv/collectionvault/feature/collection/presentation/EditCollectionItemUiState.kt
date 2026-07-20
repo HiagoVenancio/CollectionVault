@@ -10,10 +10,21 @@ data class EditCollectionItemUiState(
     val description: String = "",
     val imageUri: String? = null,
 
+    val originalImageUri: String? = null,
+    val selectedImageUri: String? = null,
+    val isImageRemoved: Boolean = false,
+
     val nameError: String? = null,
     val categoryError: String? = null,
     val descriptionError: String? = null
 ) {
     val isSaveButtonEnabled: Boolean
         get() = !isLoading && !isSaving
+
+    val displayedImageUri: String?
+        get() = when {
+            isImageRemoved -> null
+            selectedImageUri != null -> selectedImageUri
+            else -> originalImageUri
+        }
 }
