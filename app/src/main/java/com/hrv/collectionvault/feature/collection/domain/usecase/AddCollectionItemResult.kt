@@ -10,6 +10,8 @@ sealed interface AddCollectionItemResult {
         val item: CollectibleItem
     ) : AddCollectionItemResult
 
+    data object ImageSaveError : AddCollectionItemResult
+
     // NOVO:
     // Resultado de validação.
     // Não tratamos validação como Exception porque é um fluxo esperado da regra de negócio.

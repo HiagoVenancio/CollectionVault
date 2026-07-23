@@ -1,11 +1,13 @@
 package com.hrv.collectionvault.feature.collection.domain.usecase
 
 import com.hrv.collectionvault.feature.collection.domain.repository.CollectionRepository
+import com.hrv.collectionvault.feature.collection.domain.storage.CollectionImageStorage
 import com.hrv.collectionvault.feature.collection.domain.validation.CollectionItemValidator
 import javax.inject.Inject
 
 class AddCollectionItemUseCase @Inject constructor(
     private val collectionRepository: CollectionRepository,
+    private val collectionImageStorage: CollectionImageStorage,
     private val collectionItemValidator: CollectionItemValidator
 ) {
 
@@ -13,7 +15,7 @@ class AddCollectionItemUseCase @Inject constructor(
         name: String,
         category: String,
         description: String,
-        imageUri: String? = null
+        selectedImageUri: String? = null
     ): AddCollectionItemResult {
 
         val trimmedName = name.trim()
@@ -34,12 +36,42 @@ class AddCollectionItemUseCase @Inject constructor(
             )
         }
 
-        val item = collectionRepository.addItem(
-            name = trimmedName,
-            category = trimmedCategory,
-            description = trimmedDescription,
-            imageUri = imageUri
-        )
+        var copiedImageUri: String? = null
+
+        val finalImageUri = if (selectedImageUri != null) {
+            val savedImageUri = collectionImageStorage.saveImage(
+                sourceUri = selectedImageUri
+            )
+
+            if (savedImageUri == null) {
+                return AddCollectionItemResult.ImageSaveError
+            }
+
+            copiedImageUri = savedImageUri
+            savedImageUri
+        } else {
+            null
+        }
+
+        val item = try {
+            collectionRepository.addItem(
+                name = trimmedName,
+                category = trimmedCategory,
+                description = trimmedDescription,
+                imageUri = finalImageUri
+            )
+        } catch (exception: Exception) {
+            // NOVO:
+            // Se a imagem foi copiada, mas o banco falhou,
+            // removemos a imagem nova para não deixar arquivo órfão.
+            copiedImageUri?.let { imageUri ->
+                collectionImageStorage.deleteImage(
+                    imageUri = imageUri
+                )
+            }
+
+            throw exception
+        }
 
         return AddCollectionItemResult.Success(
             item = item

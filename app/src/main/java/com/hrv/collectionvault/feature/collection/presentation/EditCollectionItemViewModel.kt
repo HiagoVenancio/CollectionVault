@@ -77,17 +77,17 @@ class EditCollectionItemViewModel @Inject constructor(
             return
         }
 
+        _uiState.update { state ->
+            state.copy(
+                isSaving = true,
+                nameError = null,
+                categoryError = null,
+                descriptionError = null
+            )
+        }
+
         viewModelScope.launch {
             try {
-                _uiState.update { state ->
-                    state.copy(
-                        isSaving = true,
-                        nameError = null,
-                        categoryError = null,
-                        descriptionError = null
-                    )
-                }
-
                 val result = updateCollectionItemUseCase(
                     id = itemId,
                     name = currentState.name,
