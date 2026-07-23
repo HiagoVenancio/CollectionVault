@@ -4,7 +4,7 @@ data class AddCollectionItemUiState(
     val name: String = "",
     val category: String = "",
     val description: String = "",
-    val imageUri: String? = null,
+    val selectedImageUri: String? = null,
     val nameError: String? = null,
     val categoryError: String? = null,
     val descriptionError: String? = null,
@@ -17,4 +17,7 @@ data class AddCollectionItemUiState(
     // e quando não há salvamento em andamento.
     val isSaveButtonEnabled: Boolean
         get() = !isSaving
+
+    val displayedImageUri: String?
+        get() = selectedImageUri
 }

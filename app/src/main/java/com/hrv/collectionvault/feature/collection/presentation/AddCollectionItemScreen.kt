@@ -82,7 +82,7 @@ fun AddCollectionItemScreen(
             name = state.name,
             category = state.category,
             description = state.description,
-            imageUri = state.imageUri,
+            imageUri = state.displayedImageUri,
 
             nameError = state.nameError,
             categoryError = state.categoryError,
@@ -97,12 +97,8 @@ fun AddCollectionItemScreen(
             onNameChange = viewModel::onNameChange,
             onCategoryChange = viewModel::onCategoryChange,
             onDescriptionChange = viewModel::onDescriptionChange,
-            onImageSelected = { imageUri ->
-                viewModel.onImageUriChange(imageUri)
-            },
-            onRemoveImageClick = {
-                viewModel.onImageUriChange(null)
-            },
+            onImageSelected = viewModel::onImageSelected,
+            onRemoveImageClick = viewModel::onRemoveImageClick,
             onSaveClick = viewModel::onSaveClick,
 
             modifier = Modifier.padding(paddingValues)

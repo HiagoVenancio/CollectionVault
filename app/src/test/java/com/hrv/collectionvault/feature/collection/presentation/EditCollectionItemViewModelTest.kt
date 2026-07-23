@@ -439,6 +439,74 @@ class EditCollectionItemViewModelTest {
         )
     }
 
+    @Test
+    fun `onSaveClick should not update twice when already saving`() = runTest {
+        val repository = TestCollectionRepository()
+
+        val imageStorage = TestCollectionImageStorage()
+
+        val existingItem = repository.addItem(
+            name = "PlayStation 5",
+            category = "Console",
+            description = "Console da Sony",
+            imageUri = "file://old-image.jpg"
+        )
+
+        val viewModel = createViewModel(
+            itemId = existingItem.id,
+            repository = repository,
+            imageStorage = imageStorage
+        )
+
+        advanceUntilIdle()
+
+        viewModel.onImageSelected(
+            imageUri = "content://new-image"
+        )
+
+        viewModel.onSaveClick()
+        viewModel.onSaveClick()
+
+        advanceUntilIdle()
+
+        val savedItem = repository.getItemById(
+            id = existingItem.id
+        )
+
+        assertEquals(
+            "file://internal/image-1.jpg",
+            savedItem?.imageUri
+        )
+
+        // CORRIGIDO:
+        // Se o duplo clique passasse, o storage salvaria a imagem duas vezes.
+        assertEquals(
+            listOf("content://new-image"),
+            imageStorage.savedImages
+        )
+
+        assertEquals(
+            listOf("file://old-image.jpg"),
+            imageStorage.deletedImages
+        )
+
+        val state = viewModel.uiState.value
+
+        assertFalse(state.isSaving)
+
+        assertEquals(
+            "file://internal/image-1.jpg",
+            state.originalImageUri
+        )
+
+        assertEquals(
+            null,
+            state.selectedImageUri
+        )
+
+        assertFalse(state.isImageRemoved)
+    }
+
     private fun createViewModel(
         itemId: Long,
         repository: TestCollectionRepository,
